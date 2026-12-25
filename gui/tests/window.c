@@ -95,10 +95,12 @@ int main(int argc, char **argv)
     command(CMD_KEYS_ARE_PAD);
 
     /* an unknown pad: two axes and ten buttons, as cheap SNES pads have */
+    pump();
+    int real = pad_count();             /* pads that are plugged in */
     int device = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_UNKNOWN, 2, 10, 0);
     CHECK(device >= 0);
     pump();
-    CHECK(pad_count() == 1);
+    CHECK(pad_count() == real + 1);
     SDL_Joystick *joy = SDL_JoystickFromInstanceID(SDL_JoystickGetDeviceInstanceID(device));
     static const int number[B_COUNT] = { 2, 3, 8, 9, -1, -1, -1, -1, 1, 0, 4, 5 };
     for (int combination = 0; combination < 4096; combination++) {
@@ -131,7 +133,7 @@ int main(int argc, char **argv)
         if (round) break;
         SDL_JoystickDetachVirtual(device);
         pump();
-        CHECK(pad_count() == 0);
+        CHECK(pad_count() == real);
         pad_init(argv[2]);              /* read the file again */
         device = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_UNKNOWN, 2, 10, 0);
         pump();
