@@ -7,7 +7,7 @@
   python3 -m unittest tests.test_emu.FillTests.test_full_pass_cycle_count
   HACKEMU_FUZZ=5000 make test                 a longer fuzz run
 
-Environment:  HACKASM (path to hackasm.py), HACKEMU (path to the binary),
+Environment:  HACKASM (path to hackasm.py), HACKEMU_BIN (path to the binary),
               HACKEMU_FUZZ (number of random programs, default 400).
 
 Test programs: Mult.asm, Fill.asm and semantics.asm, here.  Most other tests build their ROM directly in Python so
@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 HACKASM = os.environ.get('HACKASM') or os.path.join(
     os.environ.get('HACKCC') or os.path.join(ROOT, '..', '..', 'hackcc'), 'scripts', 'hackasm.py')
-EMU = os.environ.get('HACKEMU') or os.path.join(ROOT, 'hackemu')
+EMU = os.environ.get('HACKEMU_BIN') or os.path.join(ROOT, 'hackemu')
 FUZZ_N = int(os.environ.get('HACKEMU_FUZZ', '400'))
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(HACKASM)))
