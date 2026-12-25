@@ -1,0 +1,142 @@
+# Tests, and packages for Linux, macOS and Windows, after every push. They are at the
+# bottom of the run's page; release.yml makes a release of them.
+name: packages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [emulator, gui]
+    env:
+      HACKCC: ${{ github.workspace }}/hackcc
+      HACK_RTL: ${{ github.workspace }}/nand2tetris_verilog/rtl
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: meowFlute/hackcc
+          path: hackcc
+      - uses: actions/checkout@v7
+        with:
+          repository: meowFlute/nand2tetris_verilog
+          path: nand2tetris_verilog
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y bison flex iverilog libncurses-dev libsdl2-dev
+      - run: make -j4 -C hackcc && make -j4
+      - name: Test
+        run: |
+          make -C ${{ matrix.part }} test > log 2>&1 || {
+            cat log
+            # on the page of the run
+            echo "::error::$(tail -c 3000 log | sed 's/%/%25/g' | sed -z 's/\n/%0A/g')"
+            exit 1
+          }
+          cat log
+
+  package:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # an old Ubuntu, so that the packages run on newer ones and on Debian
+          - { name: linux-amd64, os: ubuntu-22.04 }
+          - { name: linux-arm64, os: ubuntu-22.04-arm }
+          - { name: macos-arm64, os: macos-15 }       # macos-latest often waits for hours
+          - { name: windows-x64, os: windows-latest }
+    defaults:
+      run:
+        shell: ${{ startsWith(matrix.name, 'windows') && 'msys2 {0}' || 'bash' }}
+    steps:
+      - run: git config --global core.autocrlf false
+        shell: bash
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: msys2/setup-msys2@v2
+        if: startsWith(matrix.name, 'windows')
+        with:
+          msystem: UCRT64
+          path-type: inherit
+          install: >-
+            make zip unzip perl mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-ncurses
+            mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+      - if: startsWith(matrix.name, 'windows')
+        run: python -m pip install pywinpty
+        shell: bash
+      - if: startsWith(matrix.name, 'linux')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev libncurses-dev libsdl2-dev
+
+      - name: Build
+        run: |
+          packaging/build.sh > log 2>&1 || {
+            cat log
+            echo "::error::$(tail -c 3000 log | sed 's/%/%25/g' | tr -d '\r' | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/%0A/g')"
+            exit 1
+          }
+          cat log
+
+      # As a user would: from the package
+      - name: Install and check
+        run: |
+          case "$RUNNER_OS" in
+          Linux)
+            sudo apt-get install -y ./dist/*.deb
+            bin=/usr/bin ;;
+          macOS)
+            tar -C "$RUNNER_TEMP" -xzf dist/*.tar.gz
+            bin=$(echo "$RUNNER_TEMP"/hackemu-*) ;;
+          Windows)
+            temp=$(cygpath -u "$RUNNER_TEMP")
+            unzip -q dist/*.zip -d "$temp"
+            bin=$(cygpath -m "$temp"/hackemu-*) ;;
+          esac
+          python packaging/check.py "$bin" checked > log 2>&1 || {
+            cat log
+            echo "::error::$(tail -c 3000 log | sed 's/%/%25/g' | tr -d '\r' | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/%0A/g')"
+            exit 1
+          }
+          cat log
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: checked-${{ matrix.name }}
+          path: checked
+          if-no-files-found: error
+          retention-days: 7
+
+  # The emulator must do the same wherever it runs.
+  compare:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: checked-*
+      - run: |
+          for d in checked-*; do
+            echo "$d: $(ls "$d" | wc -l) files"
+            diff -r checked-linux-amd64 "$d"
+          done

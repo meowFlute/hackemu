@@ -13,6 +13,8 @@ preference, also for new work here). Tests are in Python.
 | `emulator/hackdbg.c` | debugger in the terminal (ncurses); [manual](emulator/README.md) |
 | `gui/main.c` | hackgui: window, events, clock (SDL2); [manual](gui/README.md) |
 | `gui/chips.c`, `.h` | the value of every wire in the diagrams, by its name in the Verilog |
+| `packaging/` | `build.sh` makes the package for the system it runs on, `check.py` tries one. `windows.h` has what Windows lacks of POSIX; keep that out of the sources |
+| `.github/workflows/` | `packages.yml`: tests and packages after every push; `release.yml`: see below |
 | `gui/diagrams.c`, `gfx.c`, `pad.c` | the drawings, primitives and font, controllers |
 
 Needs, for the tests, [hackcc](https://github.com/meowFlute/hackcc) in `../hackcc` or where
@@ -53,6 +55,17 @@ Exit codes of hackemu: 0 halted, 1 usage, 2 cycle limit (`-n`, 1,000,000 unless 
   `hackcc/toolchain/tests/fuzz/locals.py` tests variables much more thoroughly.
 - `gui/tests/test_gui.py`: wires against Icarus Verilog, and pictures without a display.
   After changing a diagram, look at one (`--shot`).
+
+## Releases
+
+As in hackcc:
+
+1. Write the new number in `VERSION` and push. `packages.yml` tests and packages it.
+2. On GitHub: Actions, *release*, *Run workflow*. It makes a draft release of the packages
+   of that run, without building again. It refuses a commit that has not passed.
+3. Edit the draft and publish it. Only then does GitHub make the tag, `v` and the number.
+
+`release.yml` is the same file in both repositories.
 
 ## Rules
 

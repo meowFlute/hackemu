@@ -1,0 +1,68 @@
+# Run this from the Actions page to make a draft release of a commit of main that has
+# passed packages.yml. It takes the packages of that run and builds nothing. The version
+# is in the file VERSION. Publishing the draft makes the tag.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit of main (empty for the newest)
+        required: false
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency: release
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Make the draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          sha=$(git rev-parse --verify --end-of-options "${COMMIT:-origin/main}^{commit}") ||
+            fail "there is no commit $COMMIT"
+          version=$(git show "$sha:VERSION") || fail "$sha has no file VERSION"
+          tag=v$version
+          name=${GH_REPO#*/}
+
+          if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            fail "$tag is released already; push a new number in VERSION first"
+          fi
+          drafts=$(gh release list --limit 100 --json tagName --jq '.[].tagName')
+          if grep -qxF "$tag" <<< "$drafts"; then
+            fail "there is a draft of $tag already; delete it first to make it again"
+          fi
+
+          run=$(gh run list --workflow packages.yml --branch main --event push \
+            --commit "$sha" --status success --limit 1 --json databaseId \
+            --jq '.[].databaseId')
+          [ -n "$run" ] || fail "packages.yml has not passed for $sha on main (yet)"
+          gh run download "$run" --pattern 'package-*' --dir packages
+          mkdir dist
+          mv packages/*/* dist/
+          for end in _amd64.deb _arm64.deb -macos-arm64.tar.gz -windows-x64.zip; do
+            ls dist/"$name"?"$version$end" || fail "the run has no package $version$end"
+          done
+          (cd dist && sha256sum * > ../SHA256SUMS && mv ../SHA256SUMS .)
+
+          if last=$(git describe --tags --abbrev=0 --match 'v*' "$sha" 2> /dev/null); then
+            { echo "Changes since $last:"; echo
+              git log --reverse --format='- %s' "$last..$sha"; } > notes.md
+          else
+            echo "The first release." > notes.md
+          fi
+          url=$(gh release create "$tag" dist/* --draft --target "$sha" \
+            --title "$name $version" --notes-file notes.md)
+          echo "Draft: $url, from run $run of $sha" | tee -a "$GITHUB_STEP_SUMMARY"

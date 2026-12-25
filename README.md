@@ -12,6 +12,20 @@ They read ELF, Intel HEX, `.hack` and `.bin` files.
 
 ![hackgui](gui/screenshot.png)
 
+## Packages
+
+[Releases](https://github.com/meowFlute/hackemu/releases) have them built:
+
+- **Linux** (Debian 12, Ubuntu 22.04 or newer; amd64, arm64): `sudo apt install ./hackemu_*.deb`
+- **macOS** (Apple silicon): unpack the `.tar.gz`. The programs are not signed: first run
+  `xattr -dr com.apple.quarantine` on the directory.
+- **Windows** (x64): unpack the `.zip`. They are not signed here either, so Windows may
+  ask before it runs them.
+
+SDL2 and ncurses need not be installed.
+
+## Building
+
     sudo apt install libncurses-dev libsdl2-dev
     make
     emulator/hackemu -d 0:15 prog.hack
