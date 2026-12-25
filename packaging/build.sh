@@ -101,7 +101,7 @@ done
   cat "$WORK/$SDL/LICENSE.txt"; echo
   if [ $SYSTEM = windows ]; then
 	echo "hackdbg contains ncurses, with this licence:"; echo
-	cat "$MINGW_PREFIX/share/licenses/ncurses/COPYING"
+	cat packaging/ncurses-license.txt
   fi
 } > "$TOP/LICENSE.txt"
 cp emulator/README.md "$TOP/hackdbg.md"
