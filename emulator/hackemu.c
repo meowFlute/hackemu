@@ -28,7 +28,7 @@ static void usage(FILE *out)
     fputs(
 "usage: hackemu [options] [--binary] prog.hack|prog.bin\n"
 "\n"
-"  -B, --binary         load a raw big-endian binary image of 16-bit words\n"
+"  -B, --binary         PROG is big-endian words, whatever its name\n"
 "  -n, --max-cycles N   stop after N instructions (default 1000000)\n"
 "  -m, --map FILE       debug map from `hackasm.py asm -g` (symbols, source lines)\n"
 "  -r, --ram A=V        set RAM before running; A is a number, R0-R15, SP, LCL, ARG,\n"

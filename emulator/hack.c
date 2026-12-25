@@ -145,6 +145,10 @@ bad:
 
 int hack_load_file(Hack *h, const char *path, char *err, size_t errlen)
 {
+    size_t length = strlen(path);
+    if (length > 4 && !strcmp(path + length - 4, ".bin"))
+        return hack_load_binary_file(h, path, err, errlen);
+
     FILE *f = fopen(path, "rb");
     if (!f) { snprintf(err, errlen, "%s: %s", path, strerror(errno)); return -1; }
 

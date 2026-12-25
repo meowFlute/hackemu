@@ -66,9 +66,7 @@ static void reset(void)
 static bool load(const char *path)
 {
     char err[600], map[1100];
-    size_t n = strlen(path);
-    int size = n > 4 && !strcmp(path + n - 4, ".bin") ? hack_load_binary_file(ui.cpu, path, err, sizeof err)
-                                                      : hack_load_file(ui.cpu, path, err, sizeof err);
+    int size = hack_load_file(ui.cpu, path, err, sizeof err);
     if (size < 0) {
         snprintf(message, sizeof message, "%s", err);
         return false;

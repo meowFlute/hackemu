@@ -59,7 +59,8 @@ void  hack_reset(Hack *h);
  * executable (see hackelf.h), Intel HEX (big-endian words at twice their
  * address), or a file of ascii 16-bit words.  The latter tolerates blank lines, // comments,
  * "(LABEL)" lines, an "addr:" prefix and spaces inside a word, so the output of
- * `hackasm.py dis` loads too.  Returns the instruction count, or -1 with a
+ * `hackasm.py dis` loads too.  A name ending in .bin
+ * means hack_load_binary_file().  Returns the instruction count, or -1 with a
  * message in err. */
 int   hack_load_file(Hack *h, const char *path, char *err, size_t errlen);
 

@@ -393,6 +393,13 @@ class LoaderTests(unittest.TestCase):
         r = emu(path, '-B')
         self.assertEqual((r.rc, r.cycles), (RC_HALT, 2), r.err)
 
+    def test_binary_by_its_name(self):
+        path = os.path.join(TMP, 'by_name.bin')
+        with open(path, 'wb') as f:
+            f.write(bytes.fromhex('0007ec100003e308'))
+        r = emu(path, '-d', 'R3')
+        self.assertRegex(r.out, r'= +7\b')
+
     def test_binary_rejects_odd_byte_count(self):
         path = os.path.join(TMP, 'odd.bin')
         with open(path, 'wb') as f:
