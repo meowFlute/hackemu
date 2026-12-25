@@ -21,8 +21,9 @@
  *   member <id> <offset> <type> <bits> <bit offset> <name>
  *
  * sp and lv hold until the next such record or the end of the function.
- * Offsets are relative to SP at function entry. Types: c C i I l L f d v as char,
- * unsigned char, int, unsigned, long, unsigned long, float, double and void;
+ * Offsets are relative to SP at function entry. Types: c C i I l L q Q f d v as
+ * char, unsigned char, int, unsigned, long, unsigned long, long long, unsigned long long,
+ * float, double and void;
  * *T pointer, [n]T array, {id} struct or union, F function. States:
  *   s<offset>       on the stack
  *   r<w>[,<w>]      its words, low one first: <n> in RAM[n], s<offset> on the stack

@@ -237,6 +237,7 @@ static const struct { char code; const char *name; int size, encoding; } base_ty
     {'h', "short", 2, DW_ATE_signed}, {'H', "unsigned short", 2, DW_ATE_unsigned},
     {'i', "int", 2, DW_ATE_signed}, {'I', "unsigned int", 2, DW_ATE_unsigned},
     {'l', "long", 4, DW_ATE_signed}, {'L', "unsigned long", 4, DW_ATE_unsigned},
+    {'q', "long long", 8, DW_ATE_signed}, {'Q', "unsigned long long", 8, DW_ATE_unsigned},
     {'f', "float", 4, DW_ATE_float}, {'d', "double", 8, DW_ATE_float},
 };
 #define NBASE (int)(sizeof base_types / sizeof base_types[0])
@@ -326,7 +327,10 @@ static void type_die(Dwarf *d, int t)
             type_ref(d, m->type);
             if (m->bits) {          /* counted from the high end, as this is big-endian */
                 uleb(b, (uint32_t)m->bits);
-                uleb(b, (uint32_t)(m->offset * 16 + 16 - m->bitoff - m->bits));
+                /* From the top of the word, as this is a big-endian machine. A field of
+                 * several words, the low one first, has no such number: from the bottom. */
+                uleb(b, (uint32_t)(m->offset * 16 + (m->bitoff + m->bits > 16 ? m->bitoff :
+                                                     16 - m->bitoff - m->bits)));
             } else {
                 uleb(b, (uint32_t)m->offset * 2);
             }
@@ -1237,6 +1241,7 @@ static void read_struct(Reader *r, Cur c, const Die *d, int depth)
             mb->bits = (int)k.bit_size.num;
             mb->offset = (int)k.bit_offset.num / 16;
             mb->bitoff = 16 - (int)k.bit_offset.num % 16 - mb->bits;
+            if (mb->bitoff < 0) mb->bitoff = (int)k.bit_offset.num % 16;
         }
     }
 }
