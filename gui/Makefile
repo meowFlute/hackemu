@@ -13,7 +13,7 @@ SDL_LIBS   := $(shell sdl2-config --libs)
 else ifneq ($(wildcard vendor/include/SDL2/SDL.h),)
 SDL_CFLAGS := -Ivendor/include/SDL2 -Ivendor/include
 SDL_LIBS   := -l:libSDL2-2.0.so.0
-else
+else ifneq ($(MAKECMDGOALS),clean)
 $(error SDL2 not found; install its development package, such as libsdl2-dev)
 endif
 
