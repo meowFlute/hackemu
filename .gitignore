@@ -4,3 +4,5 @@ __pycache__/
 /emulator/hackdbg
 /gui/hackgui
 /gui/vendor/
+/build/
+/dist/

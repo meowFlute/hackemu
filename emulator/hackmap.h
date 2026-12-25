@@ -68,6 +68,8 @@ typedef struct HackMap {
 
 /* Also loads the debug information of an ELF file. */
 HackMap *hackmap_load(const char *path, char *err, size_t errlen);
+/* path without its directories, which / or \ may separate */
+const char *hackmap_file_name(const char *path);
 void     hackmap_free(HackMap *m);
 /* For building a map: an empty one; a zeroed element appended to one of its
  * arrays (NULL: out of memory), as in hackmap_push(&m->saves, &m->nsaves, size). */

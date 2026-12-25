@@ -4,7 +4,8 @@
 CC       ?= gcc
 CFLAGS   ?= -O2 -g -std=c11 -Wall -Wextra
 EMU       = ../emulator
-CPPFLAGS += -I$(EMU) -D_POSIX_C_SOURCE=200809L
+VERSION  ?= $(shell cat ../VERSION)
+CPPFLAGS += -I$(EMU) -D_POSIX_C_SOURCE=200809L -DVERSION='"$(VERSION)"'
 
 ifneq ($(shell sdl2-config --version 2>/dev/null),)
 SDL_CFLAGS := $(shell sdl2-config --cflags)

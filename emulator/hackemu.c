@@ -129,7 +129,8 @@ int main(int argc, char **argv)
         {"trace", no_argument, 0, 't'},
         {"dump", required_argument, 0, 'd'},       {"pbm", required_argument, 0, 'p'},
         {"binary", no_argument, 0, 'B'},
-        {"help", no_argument, 0, 'h'},             {0, 0, 0, 0},
+        {"help", no_argument, 0, 'h'},             {"version", no_argument, 0, 'V'},
+        {0, 0, 0, 0},
     };
     enum { MAXOPT = 64 };
     const char *rams[MAXOPT], *brks[MAXOPT], *dumps[MAXOPT];
@@ -165,6 +166,7 @@ int main(int argc, char **argv)
         case 'd': if (ndump < MAXOPT) dumps[ndump++] = optarg; break;
         case 'p': pbm = optarg; break;
         case 'h': usage(stdout); return 0;
+        case 'V': puts("hackemu " VERSION); return 0;
         default:  usage(stderr); return RC_USAGE;
         }
     }

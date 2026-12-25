@@ -3,6 +3,7 @@
 #include "hack.h"
 #include "hackelf.h"
 
+#include <ctype.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,6 +24,19 @@ void *hackmap_push(void *arr, int *n, size_t size)
 }
 
 #define push hackmap_push
+
+const char *hackmap_file_name(const char *path)
+{
+    const char *name = path;
+    for (; *path; path++) if (*path == '/' || *path == '\\') name = path + 1;
+    return name;
+}
+
+/* /... or, on Windows, C:\... */
+static bool absolute(const char *path)
+{
+    return path[0] == '/' || (isalpha((unsigned char)path[0]) && path[1] == ':' && path[2] && strchr("/\\", path[2]));
+}
 
 static bool push_sym(HackSym **arr, int *n, const char *name, uint16_t addr)
 {
@@ -46,7 +60,7 @@ static int variable_record(HackMap *m, char *line, const char *dir)
         u->addr = (uint16_t)addr;
         if (strcmp(p, "-")) {
             char full[8192];
-            snprintf(full, sizeof full, "%s%s", p[0] == '/' ? "" : dir, p);
+            snprintf(full, sizeof full, "%s%s", absolute(p) ? "" : dir, p);
             u->path = strdup(full);
         }
         return 1;
@@ -138,11 +152,8 @@ HackMap *hackmap_load(const char *path, char *err, size_t errlen)
     if (!m) { fclose(f); snprintf(err, errlen, "out of memory"); return NULL; }
 
     char dir[4096] = "";
-    const char *slash = strrchr(path, '/');
-    if (slash) {
-        size_t n = (size_t)(slash - path) + 1;
-        if (n < sizeof dir) { memcpy(dir, path, n); dir[n] = 0; }
-    }
+    size_t n = (size_t)(hackmap_file_name(path) - path);
+    if (n < sizeof dir) { memcpy(dir, path, n); dir[n] = 0; }
 
     char line[4352];
     unsigned lineno = 0;
@@ -164,7 +175,7 @@ HackMap *hackmap_load(const char *path, char *err, size_t errlen)
             }
             const char *p = line + 5 + off;
             char full[8192];
-            snprintf(full, sizeof full, "%s%s", p[0] == '/' ? "" : dir, p);
+            snprintf(full, sizeof full, "%s%s", absolute(p) ? "" : dir, p);
             free(m->files[idx]);
             m->files[idx] = strdup(full);
         } else if (!strncmp(line, "line ", 5)) {
@@ -262,7 +273,7 @@ static bool file_matches(const char *path, const char *name)
 {
     size_t np = strlen(path), nn = strlen(name);
     return nn && nn <= np && !strcmp(path + np - nn, name) &&
-           (nn == np || path[np - nn - 1] == '/');
+           (nn == np || strchr("/\\", path[np - nn - 1]));
 }
 
 bool hackmap_find_line(const HackMap *m, const char *file, uint32_t *line, uint16_t *rom_addr)

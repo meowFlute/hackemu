@@ -71,6 +71,10 @@ int   hack_load_binary_file(Hack *h, const char *path, char *err, size_t errlen)
 /* Execute the instruction at PC.  On an ERR_* status the state is unchanged. */
 HackStatus hack_step(Hack *h);
 
+#ifndef VERSION
+#define VERSION "(unknown version)"    /* the Makefiles take it from the file VERSION */
+#endif
+
 /* Step until a breakpoint (the instruction we start on is never a stop), a halt,
  * an error, or max_steps instructions have run. */
 HackStatus hack_run(Hack *h, uint64_t max_steps);

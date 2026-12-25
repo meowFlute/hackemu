@@ -246,9 +246,8 @@ static const char *where(uint16_t addr)
     buf[0] = '\0';
     if (map && map->nfuncs && hackmap_line(map, addr, &file, &line)) {
         const HackSym *fn = hackmap_func(map, addr);
-        const char *base = strrchr(file, '/');
         snprintf(buf, sizeof buf, " in %.60s at %.60s:%u", fn ? hackmap_c_name(fn->name) : "?",
-                 base ? base + 1 : file, line);
+                 hackmap_file_name(file), line);
     }
     return buf;
 }
@@ -672,8 +671,7 @@ static void draw_source(void)
     if (map) hackmap_line(map, pc, &file, &cur_line);
 
     if (file) {
-        const char *base = strrchr(file, '/');
-        base = base ? base + 1 : file;
+        const char *base = hackmap_file_name(file);
         const HackSym *fn = hackmap_func(map, pc);
         char title[256], frame[32] = "";
         if (sel_frame) snprintf(frame, sizeof frame, "  (frame %d)", sel_frame);
@@ -2100,6 +2098,7 @@ static void usage(void)
         "usage: hackdbg [-m map.hack.map] prog.hack|prog.elf|prog.hex\n"
         "\n"
         "  -m, --map FILE   load a debug map (symbols, source lines)\n"
+        "      --version\n"
         "  -h, --help       show this help\n");
 }
 
@@ -2114,6 +2113,8 @@ int main(int argc, char **argv)
             mapfile = argv[++i];
         else if (!strcmp(argv[i], "-h") || !strcmp(argv[i], "--help"))
             { usage(); return 0; }
+        else if (!strcmp(argv[i], "--version"))
+            { puts("hackdbg " VERSION); return 0; }
         else if (argv[i][0] == '-')
             { fprintf(stderr, "unknown option: %s\n", argv[i]); usage(); return 1; }
         else

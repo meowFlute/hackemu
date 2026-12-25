@@ -376,9 +376,8 @@ static void draw_code(void)
         if (has_source) {
             const Source *src = source(file);
             int top = y + 4 + half * ROW, n = rows - half - 2;
-            const char *base = strrchr(file, '/');
             fill_rect(x, top, SIDE_W, 1, C_GRID);
-            text(x + 10, top + 3, CODE, C_BLUE, "%s:%u", base ? base + 1 : file, at);
+            text(x + 10, top + 3, CODE, C_BLUE, "%s:%u", hackmap_file_name(file), at);
             int from = (int)at - n / 2;
             if (from > src->n - n + 1) from = src->n - n + 1;
             if (from < 1) from = 1;
@@ -637,6 +636,7 @@ int main(int argc, char **argv)
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i], *next = i + 1 < argc ? argv[i + 1] : NULL;
         if (!strcmp(a, "-h") || !strcmp(a, "--help")) { usage(stdout); return 0; }
+        else if (!strcmp(a, "--version")) { puts("hackgui " VERSION); return 0; }
         else if (!strcmp(a, "-f")) full = true;
         else if (!strcmp(a, "-p")) paused = true;
         else if (!strcmp(a, "-k")) keys_are_pad = true;

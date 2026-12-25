@@ -1,5 +1,9 @@
 CC      ?= gcc
 CFLAGS  ?= -O2 -g -std=c11 -Wall -Wextra
+VERSION ?= $(shell cat ../VERSION)
+CPPFLAGS += -DVERSION='"$(VERSION)"'
+# macOS has it under this name; its characters are wide ones there, too
+CURSES_LIBS ?= $(if $(filter Darwin,$(shell uname -s)),-lncurses,-lncursesw)
 # the repository with the assembler and compiler, for the tests
 HACKCC  ?= $(abspath ../../hackcc)
 HACKASM ?= $(HACKCC)/scripts/hackasm.py
@@ -14,10 +18,10 @@ hackemu: hackemu.o hack.o $(MAP)
 	$(CC) $(CFLAGS) -o $@ $^ -lm
 
 hackdbg: hackdbg.o hack.o $(MAP)
-	$(CC) $(CFLAGS) -o $@ $^ -lncursesw -lm
+	$(CC) $(CFLAGS) -o $@ $^ $(CURSES_LIBS) -lm
 
 %.o: %.c hack.h hackmap.h hackvar.h hackelf.h
-	$(CC) $(CFLAGS) -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@ $<
 
 TESTFLAGS ?=
 
