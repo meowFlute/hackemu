@@ -1,139 +1,143 @@
 # hackmap 1
-unit 29 src/prog.c
+unit 51 src/prog.c
+gvar big L
+gvar wide q
 ftype __hu436b1846d7_square i
-lvar 29 0 i x
-sp 29 0
-lv 29 0 s-2
+lvar 51 0 i x
+sp 51 0
+lv 51 0 s-2
 file 0 src/prog.c
-line 29 0 7
-line 30 0 7
-line 31 0 7
-line 32 0 7
-line 33 0 7
-line 34 0 7
-line 35 0 7
-line 36 0 7
-line 37 0 7
-line 38 0 7
-line 39 0 7
-line 40 0 7
-line 41 0 7
-line 42 0 7
-line 43 0 7
-line 44 0 7
-line 45 0 7
-line 46 0 7
-line 47 0 8
-line 48 0 8
-line 49 0 8
-line 50 0 8
-line 51 0 8
-line 52 0 8
-sp 53 -1
-line 53 0 8
-line 54 0 8
+line 51 0 9
+line 52 0 9
+line 53 0 9
+line 54 0 9
+line 55 0 9
+line 56 0 9
+line 57 0 9
+line 58 0 9
+line 59 0 9
+line 60 0 9
+line 61 0 9
+line 62 0 9
+line 63 0 9
+line 64 0 9
+line 65 0 9
+line 66 0 9
+line 67 0 9
+line 68 0 9
+line 69 0 10
+line 70 0 10
+line 71 0 10
+line 72 0 10
+line 73 0 10
+line 74 0 10
+sp 75 -1
+line 75 0 10
+line 76 0 10
 ftype main i
-lvar 55 0 i i
-sp 55 0
-lv 55 0 -
-line 55 0 11
-line 56 0 11
-sp 57 1
-line 57 0 11
-sp 58 2
-lv 58 0 u
-line 58 0 14
-line 59 0 14
-line 60 0 14
-lv 61 0 s0
-line 61 0 14
-line 62 0 14
-line 63 0 14
-line 64 0 14
-line 65 0 14
-line 66 0 14
-line 67 0 14
-line 68 0 14
-line 69 0 14
-line 70 0 14
-line 71 0 15
-line 72 0 15
-line 73 0 15
-line 74 0 15
-line 75 0 15
-line 76 0 15
-line 77 0 15
-line 78 0 15
-sp 79 3
-line 79 0 15
-line 80 0 15
-line 81 0 15
-line 82 0 15
-line 83 0 15
-line 84 0 15
-line 85 0 15
-line 86 0 15
-line 87 0 15
-line 88 0 15
-sp 89 2
-line 89 0 15
-line 90 0 15
-line 91 0 15
-line 92 0 15
-line 93 0 15
-line 94 0 15
-line 95 0 14
-line 96 0 14
-line 97 0 14
-line 98 0 14
-line 99 0 14
-line 100 0 14
-line 101 0 14
-line 102 0 14
-line 103 0 14
-line 104 0 14
-line 105 0 14
-line 106 0 15
-line 107 0 15
-line 108 0 16
-line 109 0 16
-line 110 0 16
-line 111 0 16
+lvar 77 0 i i
+sp 77 0
+lv 77 0 -
+line 77 0 13
+line 78 0 13
+sp 79 1
+line 79 0 13
+sp 80 2
+lv 80 0 u
+line 80 0 16
+line 81 0 16
+line 82 0 16
+lv 83 0 s0
+line 83 0 16
+line 84 0 16
+line 85 0 16
+line 86 0 16
+line 87 0 16
+line 88 0 16
+line 89 0 16
+line 90 0 16
+line 91 0 16
+line 92 0 16
+line 93 0 17
+line 94 0 17
+line 95 0 17
+line 96 0 17
+line 97 0 17
+line 98 0 17
+line 99 0 17
+line 100 0 17
+sp 101 3
+line 101 0 17
+line 102 0 17
+line 103 0 17
+line 104 0 17
+line 105 0 17
+line 106 0 17
+line 107 0 17
+line 108 0 17
+line 109 0 17
+line 110 0 17
+sp 111 2
+line 111 0 17
 line 112 0 17
 line 113 0 17
 line 114 0 17
 line 115 0 17
-line 116 0 18
-line 117 0 18
-line 118 0 18
-line 119 0 18
-line 120 0 18
-line 121 0 18
-sp 122 1
-line 122 0 18
-sp 123 0
-line 123 0 18
-sp 124 -1
-line 124 0 18
-line 125 0 18
+line 116 0 17
+line 117 0 16
+line 118 0 16
+line 119 0 16
+line 120 0 16
+line 121 0 16
+line 122 0 16
+line 123 0 16
+line 124 0 16
+line 125 0 16
+line 126 0 16
+line 127 0 16
+line 128 0 17
+line 129 0 17
+line 130 0 18
+line 131 0 18
+line 132 0 18
+line 133 0 18
+line 134 0 19
+line 135 0 19
+line 136 0 19
+line 137 0 19
+line 138 0 20
+line 139 0 20
+line 140 0 20
+line 141 0 20
+line 142 0 20
+line 143 0 20
+sp 144 1
+line 144 0 20
+sp 145 0
+line 145 0 20
+sp 146 -1
+line 146 0 20
+line 147 0 20
 gvar total i
-unit 126 -
-unit 159 -
-func __hu436b1846d7_square 29
-func main 55
-func __hack_mul16 126
+unit 148 -
+unit 181 -
+func __hu436b1846d7_square 51
+func main 77
+func __hack_mul16 148
 label $clear 4
-label __hu436b1846d7_square 29
-label __hu436b1846d7_.L1 45
-label main 55
-label __hu436b1846d7_.L2 61
-label __hu436b1846d7_.L3 71
-label __hu436b1846d7_.L5 87
-label __hu436b1846d7_.L4 108
-label __hack_mul16 126
-label __hack_mul16.loop 132
-label __hack_mul16.skip 146
-label __hack_mul16.done 154
-label $halt 159
-var total 16
-var __hack_v_ra 17
+label __hu436b1846d7_square 51
+label __hu436b1846d7_.L1 67
+label main 77
+label __hu436b1846d7_.L2 83
+label __hu436b1846d7_.L3 93
+label __hu436b1846d7_.L5 109
+label __hu436b1846d7_.L4 130
+label __hack_mul16 148
+label __hack_mul16.loop 154
+label __hack_mul16.skip 168
+label __hack_mul16.done 176
+label $halt 181
+var big 16
+var wide 18
+var total 22
+var __hack_v_ra 23

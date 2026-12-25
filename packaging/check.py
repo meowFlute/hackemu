@@ -83,6 +83,13 @@ def debug(hack):
     expect(r"return x \* x")            # prog.c, found through the map
     write("print x\r")
     expect(r"x = 1\b")
+    # long is 32 bits wide on Windows
+    for name, value in ("big", "4000000000"), ("wide", "-5000000000"):
+        write(f"print {name}\r")
+        expect(f"{name} = {value}")
+    write("set big = 4000000001\r")
+    write("print big\r")
+    expect("big = 4000000001")
     write("quit\r")
 
 

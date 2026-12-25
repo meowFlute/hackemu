@@ -81,10 +81,10 @@ static const HackStruct *find_struct(const HackMap *m, const char *type)
 }
 
 /* "[N]T": the element type, and N */
-static const char *element(const char *type, long *count)
+static const char *element(const char *type, long long *count)
 {
     char *end;
-    *count = strtol(type + 1, &end, 10);
+    *count = strtoll(type + 1, &end, 10);
     return *end == ']' ? end + 1 : "v";
 }
 
@@ -94,9 +94,9 @@ int hackvar_size(const HackMap *m, const char *type)
     case 'l': case 'L': case 'f': return 2;
     case 'd': case 'q': case 'Q': return 4;
     case '[': {
-        long n;
+        long long n;
         const char *e = element(type, &n);
-        long size = n * hackvar_size(m, e);
+        long long size = n * hackvar_size(m, e);
         return size > 0 && size <= HACK_KBD ? (int)size : 1;
     }
     case '{': {
@@ -123,7 +123,7 @@ static uint16_t word(const Hack *h, const HackValue *v, int i)
     return v->kind == HV_CONST ? v->word[i] : ram(h, v->addr[i]);
 }
 
-static long integer(const Hack *h, const HackValue *v)
+static long long integer(const Hack *h, const HackValue *v)
 {
     uint16_t lo = word(h, v, 0);
     if (v->bits) {
@@ -132,13 +132,13 @@ static long integer(const Hack *h, const HackValue *v)
             x = x << 16 | (i < 4 ? word(h, v, i) : 0);
         x = x << (64 - v->bits - v->bitoff) >> (64 - v->bits);
         if (islower((unsigned char)*v->type) && x >> (v->bits - 1)) x |= ~0ULL << (v->bits - 1);
-        return (long)x;
+        return (long long)x;
     }
     switch (*v->type) {
     case 'l': return (int32_t)(lo | (uint32_t)word(h, v, 1) << 16);
-    case 'L': return (long)(lo | (uint32_t)word(h, v, 1) << 16);
+    case 'L': return (long long)(lo | (uint32_t)word(h, v, 1) << 16);
     case 'q': case 'Q':
-        return (long)(lo | (uint64_t)word(h, v, 1) << 16 | (uint64_t)word(h, v, 2) << 32 |
+        return (long long)(lo | (uint64_t)word(h, v, 1) << 16 | (uint64_t)word(h, v, 2) << 32 |
                       (uint64_t)word(h, v, 3) << 48);
     case 'c': case 'h': case 'i': return (int16_t)lo;
     default: return lo;
@@ -260,10 +260,10 @@ static bool need_value(Parser *ps, const HackValue *v)
 }
 
 /* v[index] or *v */
-static bool deref(Parser *ps, HackValue *v, long index)
+static bool deref(Parser *ps, HackValue *v, long long index)
 {
     char type[sizeof v->type];
-    long n, base;
+    long long n, base;
     if (!need_value(ps, v)) return false;
     if (*v->type == '[') {
         snprintf(type, sizeof type, "%s", element(v->type, &n));
@@ -274,8 +274,8 @@ static bool deref(Parser *ps, HackValue *v, long index)
     } else {
         return fail(ps, "not an array or a pointer to an object");
     }
-    long addr = base + index * hackvar_size(ps->m, type);
-    if (addr < 0 || addr > HACK_KBD) return fail(ps, "address %ld is outside RAM", addr);
+    long long addr = base + index * hackvar_size(ps->m, type);
+    if (addr < 0 || addr > HACK_KBD) return fail(ps, "address %lld is outside RAM", addr);
     in_memory(ps->m, v, type, (uint32_t)addr);
     return true;
 }
@@ -320,7 +320,7 @@ static bool parse_primary(Parser *ps, HackValue *v)
         if (*ps->p++ != ')') return fail(ps, "expected ')'");
     } else if (isdigit((unsigned char)*ps->p) || *ps->p == '-') {
         char *end;
-        long n = strtol(ps->p, &end, 0);
+        long long n = strtoll(ps->p, &end, 0);
         if (end == ps->p) return fail(ps, "bad number");
         ps->p = end;
         in_memory(ps->m, v, "l", 0);
@@ -415,18 +415,18 @@ static void put_char(Out *o, unsigned c, char quote)
 }
 
 /* A string, if the words at addr look like one; max < 0: up to a NUL. */
-static bool put_string(Out *o, const Hack *h, uint32_t addr, long max)
+static bool put_string(Out *o, const Hack *h, uint32_t addr, long long max)
 {
-    long n = 0, limit = max < 0 ? 200 : max;
+    long long n = 0, limit = max < 0 ? 200 : max;
     while (n < limit && ram(h, addr + (uint32_t)n)) {
         unsigned c = ram(h, addr + (uint32_t)n);
         if (c > 126 || (c < 32 && !(c >= 7 && c <= 13) && c != 27)) return false;
         n++;
     }
-    for (long i = n; i < max; i++)      /* only NULs after it */
+    for (long long i = n; i < max; i++)      /* only NULs after it */
         if (ram(h, addr + (uint32_t)i)) return false;
     put(o, "\"");
-    for (long i = 0; i < n; i++) put_char(o, ram(h, addr + (uint32_t)i), '"');
+    for (long long i = 0; i < n; i++) put_char(o, ram(h, addr + (uint32_t)i), '"');
     put(o, max < 0 && n == limit ? "\"..." : "\"");
     return true;
 }
@@ -455,7 +455,7 @@ static void put_value(Out *o, const HackMap *m, const Hack *h, const HackValue *
         uint32_t w = word(h, v, 0) | (uint32_t)word(h, v, 1) << 16;
         float x;
         memcpy(&x, &w, sizeof x);
-        if (hex) put(o, "0x%08lx", (unsigned long)w); else put_float(o, x, false);
+        if (hex) put(o, "0x%08llx", (unsigned long long)w); else put_float(o, x, false);
         return;
     }
     case 'd': {
@@ -486,13 +486,13 @@ static void put_value(Out *o, const HackMap *m, const Hack *h, const HackValue *
         return;
     }
     case '[': {
-        long n;
+        long long n;
         const char *type = element(v->type, &n);
         int size = hackvar_size(m, type);
         if (!hex && tolower((unsigned char)*type) == 'c' && put_string(o, h, v->addr[0], n)) return;
         if (level > 4) { put(o, "{...}"); return; }
         put(o, "{");
-        for (long i = 0; i < n; i++) {
+        for (long long i = 0; i < n; i++) {
             if (i == 32) { put(o, ", ..."); break; }
             in_memory(m, &e, type, (uint32_t)(v->addr[0] + i * size));
             if (i) put(o, ", ");
@@ -520,13 +520,13 @@ static void put_value(Out *o, const HackMap *m, const Hack *h, const HackValue *
         put(o, "@%u", v->addr[0]);
         return;
     default: {
-        long x = integer(h, v);
+        long long x = integer(h, v);
         if (hex) {
-            put(o, "0x%lx", (unsigned long)x & 
+            put(o, "0x%llx", (unsigned long long)x & 
                 (hackvar_size(m, v->type) == 4 ? ~0ul : hackvar_size(m, v->type) == 2 ? 0xFFFFFFFFul : 0xFFFFul));
             return;
         }
-        put(o, *v->type == 'Q' ? "%lu" : "%ld", x);
+        put(o, *v->type == 'Q' ? "%llu" : "%lld", x);
         if (tolower((unsigned char)*v->type) == 'c' && x > 0 && x < 127) {
             put(o, " '");
             put_char(o, (unsigned)x, '\'');

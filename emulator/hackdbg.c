@@ -1017,12 +1017,12 @@ static void draw_all(void)
 
 /* ------------------------------------------------- address/sym resolvers */
 
-static bool parse_num(const char *s, long *out)
+static bool parse_num(const char *s, long long *out)
 {
     if (!s || !*s) return false;
     char *end;
     int base = (s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) ? 16 : 10;
-    long v = strtol(s, &end, base);
+    long long v = strtoll(s, &end, base);
     if (end == s || *end) return false;
     *out = v;
     return true;
@@ -1042,7 +1042,7 @@ static bool resolve_addr(const char *s, uint16_t *out, bool rom)
         {"SP", 0}, {"LCL", 1}, {"ARG", 2}, {"THIS", 3}, {"THAT", 4},
         {"SCREEN", HACK_SCREEN}, {"KBD", HACK_KBD},
     };
-    long v;
+    long long v;
     if (parse_num(s, &v)) {
         if (v < 0 || v > 0xFFFF) return false;
         *out = (uint16_t)v;
@@ -1310,7 +1310,7 @@ static HackStatus continue_chunk(uint64_t max_steps, WatchHit *wh, void *ctx)
     return nwatches ? run_with_watch(max_steps, wh) : hack_run(cpu, max_steps);
 }
 
-static bool step_count(const char *arg, const char *usage, long *n)
+static bool step_count(const char *arg, const char *usage, long long *n)
 {
     *n = 1;
     if (!arg || !*arg || (parse_num(arg, n) && *n >= 1)) return true;
@@ -1321,7 +1321,7 @@ static bool step_count(const char *arg, const char *usage, long *n)
 /* s / n */
 static void cmd_step(const char *arg, bool over)
 {
-    long n;
+    long long n;
     if (!step_count(arg, over ? "next" : "step", &n)) return;
     while (n--) {
         LineStep ls = { .over = over };
@@ -1336,11 +1336,11 @@ static void cmd_step(const char *arg, bool over)
 
 static void cmd_stepi(const char *arg)
 {
-    long n;
+    long long n;
     if (!step_count(arg, "stepi", &n)) return;
     HackStatus st = HACK_OK;
     WatchHit wh = {0};
-    for (long i = 0; i < n; i++) {
+    for (long long i = 0; i < n; i++) {
         st = hack_step(cpu);
         if (st != HACK_OK) break;
         if (check_watch(&wh)) break;
@@ -1385,7 +1385,7 @@ static void cmd_continue(void)
 static bool resolve_code(const char *arg, uint16_t *addr)
 {
     const char *colon = strrchr(arg, ':');
-    long line;
+    long long line;
     if (!colon || !parse_num(colon + 1, &line) || line < 1) {
         if (resolve_addr(arg, addr, true) && *addr < cpu->rom_len) return true;
         msg("cannot resolve '%s' as a ROM address", arg);
@@ -1408,10 +1408,10 @@ static bool resolve_code(const char *arg, uint16_t *addr)
     }
     uint32_t ln = (uint32_t)line;
     if (!hackmap_find_line(map, file, &ln, addr)) {
-        msg("no code at or after line %ld of '%s'", line, file);
+        msg("no code at or after line %lld of '%s'", line, file);
         return false;
     }
-    if (ln != (uint32_t)line) msg("no code on line %ld, using line %u", line, ln);
+    if (ln != (uint32_t)line) msg("no code on line %lld, using line %u", line, ln);
     return true;
 }
 
@@ -1489,7 +1489,7 @@ static void cmd_key(const char *arg)
         return;
     }
     /* numeric code (check before single-char so "0".."9" are numbers) */
-    long v;
+    long long v;
     if (parse_num(arg, &v) && v >= 0 && v <= 0xFFFF) {
         hack_set_key(cpu, (uint16_t)v);
         msg("KBD = %d (0x%04X)", (int)v, (unsigned)v);
@@ -1515,9 +1515,9 @@ static void cmd_examine(const char *arg)
     const char *p = arg;
     if (*p == '/') {
         p++;
-        long v;
+        long long v;
         char *end;
-        v = strtol(p, &end, 10);
+        v = strtoll(p, &end, 10);
         if (end == p || v < 1 || v > 1000) { msg("bad count"); return; }
         count = (int)v;
         p = end;
@@ -1545,7 +1545,7 @@ static void cmd_examine(const char *arg)
     }
 }
 
-static bool set_variable(const char *name, long val);
+static bool set_variable(const char *name, long long val);
 
 static void cmd_set(const char *arg)
 {
@@ -1563,8 +1563,8 @@ static void cmd_set(const char *arg)
 
     const char *rhs = eq + 1;
     while (*rhs == ' ') rhs++;
-    long val;
-    if (!parse_num(rhs, &val) || val < -2147483647L - 1 || val > 4294967295L) {
+    long long val;
+    if (!parse_num(rhs, &val) || val < -2147483647LL - 1 || val > 4294967295LL) {
         msg("bad value '%s'", rhs);
         return;
     }
@@ -1658,9 +1658,9 @@ static void cmd_ram(const char *arg)
         return;
     }
     if (arg[0] == '+' || arg[0] == '-') {
-        long delta;
+        long long delta;
         if (!parse_num(arg, &delta)) { msg("bad offset '%s'", arg); return; }
-        long next = (long)ram_view_addr + delta;
+        long long next = (long long)ram_view_addr + delta;
         if (next < 0) next = 0;
         if (next > HACK_KBD) next = HACK_KBD;
         ram_view_addr = (uint16_t)next;
@@ -1736,11 +1736,11 @@ static void cmd_backtrace(void)
     msg("   ...");
 }
 
-static void cmd_frame(long n)
+static void cmd_frame(long long n)
 {
     HackFrame f;
     if (n < 0)                       msg("this is the innermost function");
-    else if (!get_frame((int)n, &f)) msg("no frame %ld", n);
+    else if (!get_frame((int)n, &f)) msg("no frame %lld", n);
     else {
         sel_frame = (int)n;
         memset(loc_prev, 0, sizeof loc_prev);
@@ -1786,7 +1786,7 @@ static void cmd_locals(const char *arg)
 }
 
 /* set VARIABLE=N for integers and pointers; false if there is no such variable */
-static bool set_variable(const char *name, long val)
+static bool set_variable(const char *name, long long val)
 {
     HackValue v;
     char err[160];
@@ -1979,7 +1979,7 @@ static void execute_command(const char *line)
     else if (!strcmp(cmd, "down"))
         cmd_frame(sel_frame - 1L);
     else if (!strcmp(cmd, "frame") || !strcmp(cmd, "f")) {
-        long n = sel_frame;
+        long long n = sel_frame;
         if (arg && !parse_num(arg, &n)) msg("usage: frame [N]");
         else cmd_frame(n);
     }
