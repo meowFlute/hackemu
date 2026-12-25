@@ -37,14 +37,7 @@ jobs:
           sudo apt-get install -y bison flex iverilog libncurses-dev libsdl2-dev
       - run: make -j4 -C hackcc && make -j4
       - name: Test
-        run: |
-          make -C ${{ matrix.part }} test > log 2>&1 || {
-            cat log
-            # on the page of the run
-            echo "::error::$(tail -c 3000 log | sed 's/%/%25/g' | sed -z 's/\n/%0A/g')"
-            exit 1
-          }
-          cat log
+        run: packaging/report.sh make -C ${{ matrix.part }} test
 
   package:
     name: ${{ matrix.name }}
@@ -85,13 +78,7 @@ jobs:
           sudo apt-get install -y dpkg-dev libncurses-dev libsdl2-dev
 
       - name: Build
-        run: |
-          packaging/build.sh > log 2>&1 || {
-            cat log
-            echo "::error::$(tail -c 3000 log | sed 's/%/%25/g' | tr -d '\r' | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/%0A/g')"
-            exit 1
-          }
-          cat log
+        run: packaging/report.sh packaging/build.sh
 
       # As a user would: from the package
       - name: Install and check
@@ -108,12 +95,7 @@ jobs:
             unzip -q dist/*.zip -d "$temp"
             bin=$(cygpath -m "$temp"/hackemu-*) ;;
           esac
-          python packaging/check.py "$bin" checked > log 2>&1 || {
-            cat log
-            echo "::error::$(tail -c 3000 log | sed 's/%/%25/g' | tr -d '\r' | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/%0A/g')"
-            exit 1
-          }
-          cat log
+          packaging/report.sh python packaging/check.py "$bin" checked
 
       - uses: actions/upload-artifact@v7
         with:

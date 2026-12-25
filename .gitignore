@@ -6,3 +6,4 @@ __pycache__/
 /gui/vendor/
 /build/
 /dist/
+/report.log
