@@ -5,9 +5,10 @@
 status=$?
 cat report.log
 if [ $status -ne 0 ]; then
-	{ grep -iE 'error|undefined|cannot find|fatal|\*\*\*' report.log | cut -c1-300 | tail -n 12
+	{ grep -E 'error:|rror [0-9]|undefined reference|cannot find|\*\*\*|^[A-Za-z]*Error' report.log |
+	      cut -c1-250 | tail -n 10
 	  echo ...
-	  tail -n 25 report.log | cut -c1-300
+	  tail -n 8 report.log | cut -c1-250
 	} | tr -d '\r' | awk '{ gsub(/%/, "%25"); s = s $0 "%0A" } END { print "::error::" s }'
 fi
 exit $status
