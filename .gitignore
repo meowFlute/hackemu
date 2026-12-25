@@ -1,0 +1,6 @@
+*.o
+__pycache__/
+/emulator/hackemu
+/emulator/hackdbg
+/gui/hackgui
+/gui/vendor/
