@@ -376,8 +376,10 @@ static void location_entry(Dwarf *d, const Span *s)
 {
     Buf x = {0};
     int n[4] = {0}, count = 0;
+    bool stack[4] = {false};                    /* a word of an `r` state */
     for (const char *p = s->state + 1; *p && count < 4; count++) {
         char *end;
+        if (*p == 's') { stack[count] = true; p++; }
         n[count] = (int)strtol(p, &end, 10);
         if (end == p) break;
         p = *end == ',' ? end + 1 : end;
@@ -389,7 +391,8 @@ static void location_entry(Dwarf *d, const Span *s)
         break;
     case 'r':
         for (int i = 0; i < count; i++) {
-            put8(&x, DW_OP_reg0 + (unsigned)n[i]);
+            if (stack[i]) { put8(&x, DW_OP_fbreg); sleb(&x, n[i] * 2); }
+            else put8(&x, DW_OP_reg0 + (unsigned)n[i]);
             if (count > 1) { put8(&x, DW_OP_piece); uleb(&x, 2); }
         }
         break;
@@ -617,7 +620,7 @@ static void unit_dies(Dwarf *d, int unit, const char *path, uint32_t low, uint32
     put32(&d->info, 0);                 /* .debug_abbrev */
     put8(&d->info, 4);
     uleb(&d->info, AB_CU);
-    putstr(&d->info, m->nfuncs ? "vbcc for Hack" : "hackasm");
+    putstr(&d->info, m->nfuncs ? "hackcc" : "hackasm");
     put16(&d->info, m->nfuncs ? DW_LANG_C89 : DW_LANG_Mips_Assembler);
     putstr(&d->info, full ? full : path);
     putstr(&d->info, dir ? dir : ".");
@@ -1253,7 +1256,11 @@ static bool read_expression(Cur c, char *out, size_t len)
     while (c.p < c.end && !c.bad) {
         uint32_t op = get(&c, 1);
         if (op == DW_OP_fbreg) {
-            snprintf(out, len, "s%d", get_sleb(&c) / 2);
+            int at = get_sleb(&c) / 2;
+            if (c.p < c.end && *c.p == DW_OP_piece)
+                add_text(out, len, "%ss%d", regs++ ? "," : "r", at);
+            else
+                snprintf(out, len, "s%d", at);
         } else if (op >= DW_OP_reg0 && op < DW_OP_reg0 + 16) {
             add_text(out, len, "%s%u", regs++ ? "," : "r", op - DW_OP_reg0);
         } else if (op == DW_OP_piece) {

@@ -141,7 +141,7 @@ static long integer(const Hack *h, const HackValue *v)
 
 /* ------------------------------------------------------------- variables */
 
-/* Decode the state of a variable: see locals.c of the compiler backend. */
+/* Decode the state of a variable: see hackmap.h. */
 static bool decode(const HackMap *m, const HackFrame *f, const HackLocal *l,
                    const char *state, HackValue *v)
 {
@@ -159,8 +159,13 @@ static bool decode(const HackMap *m, const HackFrame *f, const HackLocal *l,
         in_memory(m, v, l->type, (uint32_t)(f->entry + atoi(state + 1)));
         return true;
     case 'r':
-        sscanf(state + 1, "%d,%d", &n[0], &n[1]);
-        for (int i = 0; i < 2; i++) v->addr[i] = f->cell[n[i] & 15];
+        for (int i = 0; i < 2; i++) {               /* 5 or s12, each word */
+            const char *p = state + 1;
+            if (i && (p = strchr(p, ',')) != NULL) p++;
+            if (!p) break;
+            v->addr[i] = *p == 's' ? (uint16_t)(f->entry + atoi(p + 1))
+                                   : f->cell[atoi(p) & 15];
+        }
         return true;
     case 'c':
         sscanf(state + 1, "%d,%d,%d,%d", &n[0], &n[1], &n[2], &n[3]);

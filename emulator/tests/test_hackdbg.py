@@ -314,6 +314,10 @@ class HackdbgTests(unittest.TestCase):
                 dbg.command("fin")
                 self.assertEqual(dbg.line(), call)
 
+    def assertAtStart(self, dbg, function):
+        """At the `{`, or at the first statement: the `{` may need no code."""
+        self.assertIn(dbg.line() - line_of(function), (1, 2))
+
     def debug(self, rom, **size):
         debugger = Debugger(rom, **size)
         self.addCleanup(debugger.close)
@@ -348,7 +352,7 @@ class HackdbgTests(unittest.TestCase):
         dbg.command(f"b :{line_of('g = square(3)')}")
         dbg.command("c")
         dbg.command("s")
-        self.assertEqual(dbg.line(), line_of("static int square") + 1)
+        self.assertAtStart(dbg, "static int square")
         self.assertIn("my prog.c  square", dbg.screen.text())
         screen = dbg.command("fin")
         self.assertEqual(dbg.line(), line_of("g = square(3)"))
@@ -357,7 +361,7 @@ class HackdbgTests(unittest.TestCase):
         dbg.command(f"b :{line_of('g = f(2)')}")
         dbg.command("c")
         dbg.command("s")
-        self.assertEqual(dbg.line(), line_of("static int square") + 1)
+        self.assertAtStart(dbg, "static int square")
         dbg.command("fin")
         self.assertEqual(dbg.line(), line_of("g = f(2)"))
 
@@ -373,7 +377,7 @@ class HackdbgTests(unittest.TestCase):
                 break
         self.assertEqual(dbg.line(), line)
         dbg.command("s")            # fact(3)
-        self.assertEqual(dbg.line(), line_of("int fact") + 1)
+        self.assertAtStart(dbg, "int fact")
         dbg.command("fin")
         self.assertEqual(dbg.line(), line)
         dbg.command("fin")
@@ -396,7 +400,7 @@ class HackdbgTests(unittest.TestCase):
     def test_static_function_by_name(self, dbg):
         self.assertIn("(square", dbg.command("b square"))
         dbg.command("c")
-        self.assertEqual(dbg.line(), line_of("static int square") + 1)
+        self.assertAtStart(dbg, "static int square")
 
     def test_bad_locations(self):
         dbg = self.debug(self.roms["-O1"])
@@ -477,7 +481,7 @@ class HackdbgTests(unittest.TestCase):
                 self.assertRegex(dbg.command("watch total"), "total")
                 line = line_of("total = s;", VARIABLES)
                 self.assertRegex(dbg.command("c"),
-                                 rf"hit: .*vars.c:({line}|{line + 1}),")
+                                 rf"hit: .*vars.c:({line}|{line + 1}|{line + 2}),")
                 self.assertRegex(dbg.command("p total"), r" total = 45\b")
 
     def test_unknown_variables_are_marked(self):

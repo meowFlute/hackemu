@@ -20,9 +20,15 @@
  *   struct <id> <size> s|u <tag>
  *   member <id> <offset> <type> <bits> <bit offset> <name>
  *
- * sp and lv hold until the next such record or the end of the function. Types and
- * states are described in machines/hack/locals.c of the compiler; hackvar.c
- * decodes them. Offsets are relative to SP at function entry.
+ * sp and lv hold until the next such record or the end of the function.
+ * Offsets are relative to SP at function entry. Types: c C i I l L f d v as char,
+ * unsigned char, int, unsigned, long, unsigned long, float, double and void;
+ * *T pointer, [n]T array, {id} struct or union, F function. States:
+ *   s<offset>       on the stack
+ *   r<w>[,<w>]      its words, low one first: <n> in RAM[n], s<offset> on the stack
+ *   c<v>[,<v>...]   nowhere, but it has this value
+ *   g               static: at its symbol
+ *   u  o  -         not set yet; optimized out; not in scope
  */
 #ifndef HACKMAP_H
 #define HACKMAP_H
